@@ -118,7 +118,9 @@ def parse_front_matter(md_text):
     body_start = 0
     i = 1
     months = ["janvier","fevrier","février","mars","avril","mai","juin","juillet",
-              "aout","août","septembre","octobre","novembre","decembre","décembre"]
+              "aout","août","septembre","octobre","novembre","decembre","décembre",
+              "january","february","march","april","june","july","august",
+              "september","october","november","december"]
     while i < len(lines):
         l = lines[i].strip()
         if l.startswith("### "):
@@ -156,8 +158,12 @@ def build_html(md_path):
     title, author, affil, date, abstract, body = parse_front_matter(text)
     main_body, refs_body = split_refs(body)
 
+    is_english = "_EN.md" in md_path or md_path.endswith("_EN.md")
+    abstract_label = "Abstract" if is_english else "Résumé"
+    refs_label = "References" if is_english else "Références"
+
     main_html = markdown.markdown(main_body, extensions=["extra", "sane_lists"])
-    refs_html = markdown.markdown("### Références\n" + refs_body, extensions=["extra"]) if refs_body else ""
+    refs_html = markdown.markdown(f"### {refs_label}\n" + refs_body, extensions=["extra"]) if refs_body else ""
 
     html = f"""<!DOCTYPE html>
 <html><head><meta charset="utf-8"><style>{CSS_STYLE}</style></head>
@@ -169,7 +175,7 @@ def build_html(md_path):
   <p class="date">{date}</p>
 </div>
 <div class="abstract-block">
-  <span class="abstract-title">Résumé</span>
+  <span class="abstract-title">{abstract_label}</span>
   <p>{abstract}</p>
 </div>
 <div class="columns">
