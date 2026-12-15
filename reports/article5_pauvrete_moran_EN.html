@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+@page {
+    size: Letter;
+    margin: 1.9cm 1.6cm 1.9cm 1.6cm;
+}
+body {
+    font-family: 'Georgia', 'Times New Roman', serif;
+    font-size: 9.3pt;
+    line-height: 1.33;
+    color: #1a1a1a;
+    margin: 0;
+}
+.title-block {
+    text-align: center;
+    margin-bottom: 0.3cm;
+}
+.title-block h1 {
+    font-size: 17pt;
+    font-weight: bold;
+    margin: 0 0 0.35cm 0;
+    line-height: 1.25;
+}
+.title-block .author {
+    font-size: 11pt;
+    margin: 0.1cm 0;
+}
+.title-block .affil {
+    font-size: 9.5pt;
+    color: #333;
+    margin: 0.05cm 0;
+}
+.title-block .date {
+    font-size: 9.5pt;
+    color: #333;
+    margin: 0.15cm 0 0.4cm 0;
+}
+.abstract-block {
+    margin: 0.3cm 0 0.6cm 0;
+}
+.abstract-block .abstract-title {
+    font-weight: bold;
+    font-style: italic;
+    font-size: 9.5pt;
+}
+.abstract-block p {
+    font-size: 9pt;
+    font-style: italic;
+    text-align: justify;
+    margin-top: 0.1cm;
+}
+.columns {
+    column-count: 2;
+    column-gap: 0.75cm;
+    text-align: justify;
+}
+.columns h2 {
+    font-size: 10.5pt;
+    font-weight: bold;
+    margin: 0.45cm 0 0.15cm 0;
+    break-after: avoid;
+}
+.columns h3 {
+    font-size: 9.8pt;
+    font-weight: bold;
+    margin: 0.3cm 0 0.1cm 0;
+    break-after: avoid;
+}
+.columns p {
+    margin: 0 0 0.22cm 0;
+    orphans: 3;
+    widows: 3;
+}
+.columns ol, .columns ul {
+    padding-left: 0.45cm;
+    margin: 0.1cm 0 0.22cm 0;
+}
+.columns li {
+    margin-bottom: 0.12cm;
+}
+.columns sup {
+    font-size: 7pt;
+}
+hr {
+    border: none;
+    border-top: 0.5pt solid #999;
+    margin: 0.3cm 0;
+}
+.refs h2 {
+    font-size: 9.5pt;
+}
+.refs ol, .refs p {
+    font-size: 7.3pt;
+    line-height: 1.25;
+}
+.refs li {
+    margin-bottom: 0.14cm;
+    text-align: left;
+}
+strong { font-weight: bold; }
+em { font-style: italic; }
+</style></head>
+<body>
+<div class="title-block">
+  <h1>Why a Significant Spatial Cluster Does Not Prove What It Seems to Prove: The Case of Territorial Poverty in Cote d'Ivoire</h1>
+  <p class="author">Media Marcel Bakayoko</p>
+  <p class="affil">Data Scientist & Geospatial AI Specialist | Statistical Engineering | Data Science & GeoAI | Project Management</p>
+  <p class="date"></p>
+</div>
+<div class="abstract-block">
+  <span class="abstract-title">Abstract</span>
+  <p>Detecting a significant spatial cluster (Moran's I, LISA classification) is often wrongly presented as proof of a contagion or geographic diffusion effect between neighboring territories. This document uses a territorial poverty analysis in Cote d'Ivoire to illustrate a common interpretation pitfall: a significant Moran's I (I=0.354, p=0.006) confirms a non-random geographic clustering exists, but says nothing about its underlying mechanism. By adding a spatial regression and comparing a model with observed dependency (SAR) to a model with residual dependency (SEM), it becomes possible to determine whether the cluster reflects genuine neighborhood diffusion or simply regionally shared factors, a distinction that radically changes the public policy response worth considering.</p>
+</div>
+<div class="columns">
+<h2>1. Introduction</h2>
+<p>Global spatial autocorrelation, measured by Moran's I, tests a specific hypothesis: is a
+variable's value in one spatial unit correlated with its neighbors' values more than would be
+expected under a purely random distribution across the map<sup>1</sup>. A significant index
+rejects the hypothesis of no spatial structure. It says nothing, however, about where that
+structure comes from. Three very different mechanisms can produce exactly the same high Moran's
+I: genuine diffusion between neighbors (a phenomenon physically spreading, such as an epidemic or
+labor migration), a common shock shared across an entire region with no neighborhood interaction
+at all (shared terrain, shared remoteness from the main road network, shared administrative
+history), or a simple artifact of the administrative boundaries aggregating already internally
+homogeneous zones. Conflating these three mechanisms leads to very different, and often poorly
+targeted, public policies if the error is not corrected.</p>
+<h2>2. What Moran's I Actually Confirms About Ivorian Poverty</h2>
+<p>The territorial poverty analysis, measured by the DHS wealth quintile aggregated by district
+(14 districts, Cote d'Ivoire 2021), produces a Moran's I of 0.354, significant at p=0.006 over
+999 permutations<sup>2</sup>. Ivorian poverty is therefore not randomly distributed on the map:
+it forms statistically detectable geographic concentrations. The local classification (LISA)
+identifies two clusters significant at p&lt;0.05: a "High-High" cluster (Montagnes, Woroba) and a
+"Low-Low" cluster (Abidjan), with a broader but individually less significant area covering the
+Northwest, West, and Center-West in high poverty, versus the Southeast in low poverty<sup>3</sup>.</p>
+<p>So far, the analysis only allows one claim: Ivorian poverty is spatially clustered. It does not
+yet allow a claim about why.</p>
+<h2>3. The Test That Settles It: Does the Dependency Survive Observed Covariates?</h2>
+<p>Spatial regression allows pushing the diagnosis further by comparing two model families that
+place spatial dependency in different places<sup>4</sup>. The spatial autoregressive model (SAR)
+places dependency directly on the observed variable: a district's poverty rate partly depends on
+its neighbors' rates, even after including explanatory covariates. The spatial error model (SEM)
+places dependency only in what remains unexplained once covariates are included.</p>
+<p>On this data, a simple linear regression (electrification, rurality, household size) already
+explains 91.5% of the variance (R2=0.915), and this model's residuals show no further
+significant spatial autocorrelation (residual Moran's I = -0.055, p=0.72). The SAR model confirms
+a direct neighborhood effect (rho=0.373, significant), while the SEM model shows no notable
+improvement over the simple OLS (lambda=-0.257, pseudo-R2=0.915, close to the OLS's R2). In other
+words, once electricity access and rurality are accounted for, almost no residual spatial
+structure remains to explain. The cluster detected by Moran's I is therefore not primarily a
+diffusion effect between neighbors, but a reflection of the fact that infrastructure access and
+rurality are themselves regionally clustered.</p>
+<h2>4. Why This Distinction Changes the Recommended Public Policy</h2>
+<p>If the poverty cluster resulted from a genuine neighborhood diffusion mechanism (migration of
+poor labor, economic spillover effects between adjacent districts), a targeted intervention in a
+single district could have positive spillover effects on its neighbors, justifying concentrated
+investment in a regional anchor point. If, as these results suggest, the cluster mainly reflects
+shared factors (electrification, rurality) distributed across an entire area, a one-off
+intervention in a single district would likely have no measurable spillover effect on its
+neighbors: every district in the cluster needs its own improvement in infrastructure access, not
+a proximity effect from a better-served neighbor.</p>
+<h2>5. Practical Tips for Interpreting a Spatial Cluster</h2>
+<p>These recommendations target the interpretation pitfall identified above. Their scope extends
+beyond Ivorian poverty: any significant Moran's I published without this second layer of
+analysis deserves the same reading caution.</p>
+<ol>
+<li><strong>Never present a significant Moran's I as proof of geographic diffusion or contagion without
+   a complementary test.</strong> The index confirms a spatial structure, not its mechanism.</li>
+<li><strong>Always compare a SAR model to a SEM model with the same covariates.</strong> If the SEM's spatial
+   coefficient collapses once covariates are included while SAR remains significant, this
+   suggests genuine direct dependency between units rather than a simple shared shock.</li>
+<li><strong>Check whether a simple non-spatial regression already explains most of the pattern.</strong> If a
+   classic OLS model's residuals no longer show significant spatial autocorrelation, the
+   initially observed cluster is largely an artifact of regionally shared covariates, not a
+   standalone spatial phenomenon.</li>
+<li><strong>Do not over-interpret individually non-significant LISA clusters.</strong> With a small number of
+   spatial units (14 districts here), only a few clusters will reach individual significance at
+   p&lt;0.05, even when the overall visual pattern is clear and consistent on the map.</li>
+<li><strong>Match the intervention type to the identified mechanism, not to the visual cluster alone.</strong>
+   A cluster explained by shared covariates calls for an intervention distributed across every
+   unit in the cluster, not a concentrated investment betting on an undemonstrated neighborhood
+   spillover.</li>
+</ol>
+<h2>6. Conclusion</h2>
+<p>A significant Moran's I is a starting point, not a conclusion. In the case of Ivorian
+territorial poverty, it confirms a real geographic clustering, but the finer analysis (compared
+spatial regression, residuals of a covariate model) reveals that this clustering is primarily
+carried by regionally shared factors (electricity access, rurality), not an autonomous
+neighborhood diffusion mechanism. This distinction, often ignored in reports that stop at the
+first significant Moran's I, directly determines what type of public policy is likely to be
+effective.</p>
+<hr />
+<h3>Acknowledgments</h3>
+<p>I thank the economist and spatial statistics colleagues with whom I was able to compare this
+methodological reading of the DHS data.</p>
+</div>
+<div class="columns refs">
+<h3>References</h3>
+<ol>
+<li>Moran, P. A. P. (1950). "Notes on Continuous Stochastic Phenomena." <em>Biometrika</em>, 37(1/2),
+   17-23.</li>
+<li>Anselin, L. (1995). "Local Indicators of Spatial Association: LISA." <em>Geographical Analysis</em>,
+   27(2), 93-115.</li>
+<li>Institut National de la Statistique (Cote d'Ivoire) &amp; ICF. (2022). "Enquete Demographique et
+   de Sante de Cote d'Ivoire 2021 (DHS-8)." Rockville, Maryland, USA.</li>
+<li>LeSage, J., &amp; Pace, R. K. (2009). <em>Introduction to Spatial Econometrics</em>. CRC Press.</li>
+<li>Anselin, L. (1988). <em>Spatial Econometrics: Methods and Models</em>. Kluwer Academic Publishers.</li>
+<li>Elhorst, J. P. (2010). "Applied Spatial Econometrics: Raising the Bar." <em>Spatial Economic
+   Analysis</em>, 5(1), 9-28.</li>
+</ol>
+</div>
+</body></html>

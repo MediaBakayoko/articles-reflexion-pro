@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+@page {
+    size: Letter;
+    margin: 1.9cm 1.6cm 1.9cm 1.6cm;
+}
+body {
+    font-family: 'Georgia', 'Times New Roman', serif;
+    font-size: 9.3pt;
+    line-height: 1.33;
+    color: #1a1a1a;
+    margin: 0;
+}
+.title-block {
+    text-align: center;
+    margin-bottom: 0.3cm;
+}
+.title-block h1 {
+    font-size: 17pt;
+    font-weight: bold;
+    margin: 0 0 0.35cm 0;
+    line-height: 1.25;
+}
+.title-block .author {
+    font-size: 11pt;
+    margin: 0.1cm 0;
+}
+.title-block .affil {
+    font-size: 9.5pt;
+    color: #333;
+    margin: 0.05cm 0;
+}
+.title-block .date {
+    font-size: 9.5pt;
+    color: #333;
+    margin: 0.15cm 0 0.4cm 0;
+}
+.abstract-block {
+    margin: 0.3cm 0 0.6cm 0;
+}
+.abstract-block .abstract-title {
+    font-weight: bold;
+    font-style: italic;
+    font-size: 9.5pt;
+}
+.abstract-block p {
+    font-size: 9pt;
+    font-style: italic;
+    text-align: justify;
+    margin-top: 0.1cm;
+}
+.columns {
+    column-count: 2;
+    column-gap: 0.75cm;
+    text-align: justify;
+}
+.columns h2 {
+    font-size: 10.5pt;
+    font-weight: bold;
+    margin: 0.45cm 0 0.15cm 0;
+    break-after: avoid;
+}
+.columns h3 {
+    font-size: 9.8pt;
+    font-weight: bold;
+    margin: 0.3cm 0 0.1cm 0;
+    break-after: avoid;
+}
+.columns p {
+    margin: 0 0 0.22cm 0;
+    orphans: 3;
+    widows: 3;
+}
+.columns ol, .columns ul {
+    padding-left: 0.45cm;
+    margin: 0.1cm 0 0.22cm 0;
+}
+.columns li {
+    margin-bottom: 0.12cm;
+}
+.columns sup {
+    font-size: 7pt;
+}
+hr {
+    border: none;
+    border-top: 0.5pt solid #999;
+    margin: 0.3cm 0;
+}
+.refs h2 {
+    font-size: 9.5pt;
+}
+.refs ol, .refs p {
+    font-size: 7.3pt;
+    line-height: 1.25;
+}
+.refs li {
+    margin-bottom: 0.14cm;
+    text-align: left;
+}
+strong { font-weight: bold; }
+em { font-style: italic; }
+</style></head>
+<body>
+<div class="title-block">
+  <h1>Pourquoi un modèle bayésien ne peut pas compenser un évènement trop rare : le cas de la mortalité maternelle en Côte d'Ivoire</h1>
+  <p class="author">Media Marcel Bakayoko</p>
+  <p class="affil">Data Scientist & Geospatial AI Specialist | Statistical Engineering | Data Science & GeoAI | Project Management</p>
+  <p class="date"></p>
+</div>
+<div class="abstract-block">
+  <span class="abstract-title">Résumé</span>
+  <p>Les modèles bayésiens hiérarchiques comme le BYM (Besag-York-Mollié) sont souvent présentés comme une solution générale au problème des petits effectifs en cartographie du risque territorial, parce qu'ils empruntent de la force statistique aux zones voisines pour stabiliser des estimations locales fragiles. Ce document utilise une analyse de la mortalité maternelle en Côte d'Ivoire, estimée par la méthode indirecte des sœurs à partir de 220 décès reconstruits sur 14 districts (3 à 31 décès par district), pour montrer une limite réelle de cet emprunt de force : au-delà d'un certain seuil de rareté de l'évènement, le lissage bayésien réduit le bruit sans pouvoir produire une précision suffisante pour détecter un risque protecteur, même quand un tel risque existe réellement sur le terrain.</p>
+</div>
+<div class="columns">
+<h2>1. Introduction</h2>
+<dl>
+<dt>La mortalité maternelle est, par construction statistique, un évènement rare même dans une</dt>
+<dt>population de grande taille : elle touche un faible nombre de femmes par rapport au nombre total</dt>
+<dt>de naissances ou de femmes en âge de procréer. Les enquêtes ménages standards, conçues pour</dt>
+<dt>mesurer des indicateurs plus fréquents (mortalité infantile, utilisation de services de santé),</dt>
+<dt>ne collectent généralement pas un échantillon direct suffisant pour produire des estimations</dt>
+<dt>fiables de mortalité maternelle au niveau infranational. C'est pour cette raison que l'Organisation</dt>
+<dt>mondiale de la santé recommande depuis plusieurs décennies la méthode indirecte des sœurs<sup>1</sup></dt>
+<dd>chaque femme enquêtée rapporte le statut vital de chacune de ses sœurs adultes, ce qui multiplie
+le nombre de « témoins » indirects sans multiplier le coût de l'enquête.</dd>
+</dl>
+<h2>2. Reconstruire un évènement rare à partir de témoins indirects</h2>
+<p>En Côte d'Ivoire (DHS 2021), 14 877 femmes enquêtées ont permis de reconstruire l'historique de
+68 284 sœurs, parmi lesquelles 220 décès liés à la grossesse ont été identifiés (pendant la
+grossesse, l'accouchement, ou dans les deux mois suivant l'accouchement). Ramené aux 14 districts
+DHS, cela donne des effectifs bruts de 3 à 31 décès par district, avec une moyenne de 15,7. Ce
+sont de petits nombres, mais pas des zéros : un modèle de comptage reste applicable, à condition
+que l'incertitude résultante soit rapportée de façon transparente plutôt que masquée derrière une
+estimation ponctuelle rassurante.</p>
+<h2>3. La vérification qui doit précéder le choix du modèle</h2>
+<p>Avant d'imposer un modèle bayésien spatial, une étape souvent négligée consiste à vérifier si les
+effectifs par unité sont suffisants pour que la modélisation ait un sens, et si un modèle de
+comptage plus simple (Poisson homogène) serait déjà adapté. Une régression de Poisson
+préliminaire sur ces données donne un ratio de dispersion de Pearson de 3,84, nettement supérieur
+à 1<sup>2</sup>. Cette surdispersion confirme une variabilité substantiellement plus grande que ce
+qu'un processus de Poisson homogène prédirait, ce qui justifie précisément le recours à l'effet
+aléatoire non structuré du modèle BYM plutôt qu'à un Poisson simple.</p>
+<h2>4. Ce que le BYM parvient à détecter malgré la rareté</h2>
+<p>Le modèle BYM identifie 3 districts à excès de risque statistiquement significatif (intervalle de
+crédibilité à 95% entièrement au-dessus de 1) : Denguélé (risque relatif 1,87, IC95%[1,26;2,60]),
+Bas-Sassandra (risque relatif 1,58, IC95%[1,07;2,19]), Montagnes (risque relatif 1,56,
+IC95%[1,06;2,19])<sup>3</sup>. Ce pattern recoupe largement les deux premiers projets de cette
+série (mortalité infantile, pauvreté territoriale) concentrés au Nord-Ouest et à l'Ouest, avec
+l'ajout ici du Sud-Ouest (Bas-Sassandra), zone rurale à l'accès probablement limité aux structures
+de soins obstétricaux.</p>
+<h2>5. Ce que le BYM ne parvient pas à détecter, et pourquoi c'est informatif</h2>
+<dl>
+<dt>Aucun district n'atteint ici la significativité statistique du côté protecteur : il est</dt>
+<dt>impossible d'affirmer avec confiance qu'un district a un risque significativement inférieur à la</dt>
+<dt>moyenne nationale. C'est une conséquence directe de la rareté de l'évènement : les intervalles de</dt>
+<dt>crédibilité restent larges (de 0,53 à 1,34 de largeur selon les districts) même après le lissage</dt>
+<dt>bayésien. Ce résultat n'est pas un échec de la modélisation, mais une limite honnête à reconnaître</dt>
+<dd>l'Organisation mondiale de la santé elle-même reconnaît que les estimations infranationales de
+mortalité maternelle nécessitent généralement le regroupement de plusieurs enquêtes successives
+pour gagner en précision<sup>4</sup>. Un modèle bayésien peut réduire le bruit d'échantillonnage,
+mais il ne peut pas créer de l'information statistique qui n'existe pas dans les données brutes :
+avec seulement 220 évènements répartis sur 14 unités, la limite de résolution du dispositif est
+atteinte, quelle que soit la sophistication du modèle utilisé pour l'analyser.</dd>
+</dl>
+<h2>6. Une limite supplémentaire sur le dénominateur, pas seulement sur le numérateur</h2>
+<p>Le ratio calculé ici est un proxy, pas une estimation officielle de l'Organisation mondiale de la
+santé ou du groupe inter-agences des Nations Unies pour l'estimation de la mortalité maternelle.
+Le dénominateur utilisé (nombre de femmes enquêtées) est une approximation simplifiée du vrai
+dénominateur démographique (années-personnes d'exposition des sœurs), qui nécessiterait une
+reconstruction de cohorte plus complexe<sup>5</sup>. Ce proxy permet de comparer des disparités
+relatives entre districts, pas de produire un chiffre absolu officiel.</p>
+<h2>7. Conseils pratiques pour modéliser un évènement rare au niveau territorial</h2>
+<p>Ces recommandations ciblent la limite identifiée ci-dessus. Leur portée dépasse le cas de la
+mortalité maternelle : tout indicateur de comptage à faible effectif par unité spatiale mérite la
+même prudence.</p>
+<ol>
+<li><strong>Vérifier la surdispersion avant de choisir entre Poisson simple et modèle hiérarchique.</strong>
+   Un ratio de dispersion proche de 1 ne justifie pas la complexité additionnelle d'un BYM.</li>
+<li><strong>Rapporter systématiquement la largeur des intervalles de crédibilité, pas seulement les cas
+   significatifs.</strong> L'absence de district protecteur significatif est une information aussi
+   importante que la présence de districts à risque significatif.</li>
+<li><strong>Ne jamais présenter le ratio relatif comme une estimation officielle absolue</strong> quand le
+   dénominateur est une approximation, quelle que soit la sophistication de la méthode
+   d'estimation du numérateur.</li>
+<li><strong>Reconnaître explicitement la limite de résolution du dispositif de collecte</strong>, plutôt que de
+   laisser croire qu'un modèle plus sophistiqué pourrait compenser un nombre d'évènements
+   structurellement trop faible.</li>
+<li><strong>Envisager le regroupement de plusieurs enquêtes successives ou pays voisins</strong> quand la
+   précision requise dépasse ce que permet un seul cycle d'enquête national, en suivant les
+   recommandations méthodologiques des agences internationales compétentes.</li>
+</ol>
+<h2>8. Conclusion</h2>
+<p>Le modèle BYM a permis, dans ce cas précis, de détecter 3 districts à excès de risque de
+mortalité maternelle statistiquement défendable malgré des effectifs faibles, une performance
+réelle du lissage bayésien. Mais il n'a pas permis, et ne pouvait pas permettre, de détecter des
+districts à risque significativement protecteur, parce que l'information nécessaire n'existait
+simplement pas dans les données brutes disponibles. Distinguer ce que le modèle corrige
+(le bruit d'échantillonnage) de ce qu'il ne peut pas créer (de l'information statistique absente)
+est une discipline nécessaire pour éviter de sur-interpréter la sophistication méthodologique
+comme une garantie de précision.</p>
+<hr />
+<h3>Remerciements</h3>
+<p>Je remercie les collègues démographes et statisticiens de la santé avec qui j'ai pu confronter
+cette lecture méthodologique des données DHS.</p>
+</div>
+<div class="columns refs">
+<h3>Références</h3>
+<ol>
+<li>World Health Organization. (2013). « The Sisterhood Method for Estimating Maternal
+   Mortality: Guidance Notes for Potential Users. » Geneva: WHO.</li>
+<li>Cameron, A. C., &amp; Trivedi, P. K. (2013). <em>Regression Analysis of Count Data</em> (2nd ed.).
+   Cambridge University Press.</li>
+<li>Besag, J., York, J., &amp; Mollié, A. (1991). « Bayesian Image Restoration, with Two Applications
+   in Spatial Statistics. » <em>Annals of the Institute of Statistical Mathematics</em>, 43(1), 1-20.</li>
+<li>World Health Organization, UNICEF, UNFPA, World Bank Group, &amp; United Nations Population
+   Division. (2023). « Trends in Maternal Mortality 2000 to 2020. » Geneva: WHO.</li>
+<li>Graham, W., Brass, W., &amp; Snow, R. W. (1989). « Estimating Maternal Mortality: The Sisterhood
+   Method. » <em>Studies in Family Planning</em>, 20(3), 125-135.</li>
+<li>Institut National de la Statistique (Côte d'Ivoire) &amp; ICF. (2022). « Enquête Démographique et
+   de Santé de Côte d'Ivoire 2021 (DHS-8). » Rockville, Maryland, USA.</li>
+</ol>
+</div>
+</body></html>
