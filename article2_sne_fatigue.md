@@ -2,7 +2,7 @@
 
 ### Media Marcel Bakayoko
 
-Expert geomatique / GeoAI / Suivi-Evaluation
+Data Scientist & Geospatial AI Specialist | Statistical Engineering | Data Science & GeoAI | Project Management
 
 15 decembre 2026
 
